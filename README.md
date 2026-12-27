@@ -1,10 +1,12 @@
 # A Hadamard matrix of order 3452
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25674784.svg)](https://doi.org/10.5281/zenodo.25674784)
+
 This repository gives an explicit matrix $H \in \{-1, 1\}^{3452 \times 3452}$ with $H H^{\mathsf{T}} = H^{\mathsf{T}} H = 3452 I_{3452}$.
 
 Order $3452 = 4 \cdot 863$ is listed as the smallest open order up to 10,000 in Table 5 of Egan, Kotsireas, London, and Ó Catháin (*Recent progress in the construction of Hadamard matrices*, arXiv:2610.27175v3, 13 December 2026). That table lists 61 open orders starting at $3452$; the next smallest entry is $3628 = 4 \cdot 907$. This is an existence result for order 3452 and makes no claim about matrix inequivalence.
 
-The construction places four cyclic sign words of length 858 in a Goethals-Seidel array of size 3432 and surrounds it with a border of width 20. The PDF note is in [paper/hadamard-3452.pdf](paper/hadamard-3452.pdf).
+The construction places four cyclic sign words of length 858 in a Goethals-Seidel array of size 3432 and surrounds it with a border of width 20. The PDF note is in [paper/hadamard-3452.pdf](paper/hadamard-3452.pdf), and releases are permanently archived on Zenodo at [doi:10.5281/zenodo.25674784](https://doi.org/10.5281/zenodo.25674784).
 
 ## Check the matrix directly
 
