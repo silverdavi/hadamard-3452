@@ -1,0 +1,294 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,graphicx,enumitem,xcolor}
+\usepackage[hidelinks,pdftitle={A Hadamard matrix of order 3452},pdfauthor={David H. Silver}]{hyperref}
+
+\input{macros}
+
+\newtheorem{theorem}{Theorem}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathsf{T}}
+
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.70}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+\title{A Hadamard matrix of order \orderN}
+\author{David H. Silver \\[3pt]
+  {\normalsize Remiza, Poughkeepsie, NY, USA} \\[1pt]
+  {\small \texttt{david@remiza.ai} \,\textperiodcentered\, ORCID 0000-0002-3071-304X}}
+\date{26 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We construct an explicit matrix $H\in\{-1,1\}^{\orderN\times\orderN}$ satisfying $HH^{\T}=H^{\T}H=\orderN I_{\orderN}$.
+Order $\orderN=4\cdot\primeP$ is the smallest open order up to $10{,}000$ in Table~5 of the 13 December 2026 survey by Egan, Kotsireas, London, and \'O~Cath\'ain (\texttt{arXiv:2610.27175v3}); removing it leaves $\nextOpenN=4\cdot\nextOpenP$ as the smallest remaining entry in that table.
+The construction places four cyclic sign words of length $\wordLen$ in a Goethals--Seidel array of size $\coreN$ and attaches a border of width $\borderW$.
+We prove orthogonality directly from a finite periodic correlation identity and two explicit length-$24$ frame lists.
+Both Gram matrices are also checked directly on the full $\orderN\times\orderN$ matrix file without reference to the certificate, confirming that all $\pairCount$ distinct row pairs have Hamming distance $\hammingD$.
+\end{abstract}
+
+\section{Introduction}
+
+The Hadamard conjecture asks whether a matrix $H\in\{-1,1\}^{n\times n}$ with $HH^{\T}=nI_n$ exists for every positive integer $n$ divisible by $4$.
+For order $428=4\cdot107$, Kharaghani and Tayfeh-Rezaie gave an explicit construction in 2005~\cite{ktr}.
+In August 2026, Alp\"oge, Voinov, and Reynolds-Haertle announced matrices at order $668$ and the other eleven open orders below $2000$~\cite{hnw}.
+The 13 December 2026 version of the survey by Egan, Kotsireas, London, and \'O~Cath\'ain~\cite{eklo} verifies those twelve orders, lists $\surveyOpenCount$ orders up to $10{,}000$ with no known Hadamard matrix in its Table~5, and names $\orderN=4\cdot\primeP$ as the smallest.
+
+\begin{theorem}\label{thm:main}
+There exists a matrix $H\in\{-1,1\}^{\orderN\times\orderN}$ with $HH^{\T}=H^{\T}H=\orderN I_{\orderN}$.
+\end{theorem}
+
+This note proves existence at order $\orderN$ alone and makes no claim about matrix inequivalence.
+The construction uses the bordered Goethals--Seidel array method from~\cite{gs,hnw} with four cyclic sign words of length $\wordLen=6\cdot11\cdot13$ and a border of width $\borderW$.
+Sections~2 and~3 give all data and the complete finite proof.
+Section~4 explains how the four-word core was found.
+Section~5 lists the verification programs and repository links.
+
+\section{The four words and the bordered array}
+
+Index the four sign words by $i=0,1,2,3$ and their entries by $t\in G=\Z/\wordLen\Z$.
+By the Chinese remainder theorem, identify $t$ with $(j,y,z)=(t\bmod 6,\,t\bmod 11,\,t\bmod 13)$.
+Define $s(y)\in\{0,1,2\}$ by $s(0)=0$, $s(y)=1$ when $y\in\{1,3,4,5,9\}$ (nonzero squares modulo~$11$), and $s(y)=2$ when $y\in\{2,6,7,8,10\}$ (nonsquares modulo~$11$).
+Put $U=\{1,3,9\}$ modulo~$13$, and let $r(z)\in\{0,1,2,3,4\}$ index the five orbits $\{0\},U,2U,4U,8U$ in that order.
+
+Write $b_k(a)=\lfloor a/2^k\rfloor\bmod 2$ for bit $k$ of a nonnegative integer $a$, with $b_0$ least significant.
+Define the four length-$\wordLen$ words by
+\[
+f_i(t)=(-1)^{b_{3r(z)+s(y)}(M_{ij})},\qquad
+M=\begin{pmatrix}
+5435 & 21844 & 14564 & 22754 & 22740 & 13668\\
+8572 & 19154 & 18274 & 18276 & 9956 & 18146\\
+9781 & 18773 & 18645 & 10469 & 10453 & 17635\\
+26667 & 10585 & 17641 & 18777 & 17641 & 9577
+\end{pmatrix}.
+\]
+The four row sums $\sum_{t=0}^{\wordLen-1} f_i(t)$ are $(4,6,30,50)$.
+The sums on the six residue classes modulo~$6$ are
+\[
+\beta_i(j)=\sum_{t\equiv j\ (6)} f_i(t),\qquad
+\beta=\begin{pmatrix}
+-1 & 1 & 1 & 1 & 1 & 1\\
+1 & 1 & 1 & 1 & 1 & 1\\
+5 & 5 & 5 & 5 & 5 & 5\\
+5 & 9 & 9 & 9 & 9 & 9
+\end{pmatrix}.
+\]
+Direct summation over all $\wordLen$ shifts verifies the periodic autocorrelation identity
+\begin{equation}\label{eq:ac}
+\sum_{i=0}^{3}\sum_{t=0}^{\wordLen-1} f_i(t)f_i(t+h)=
+\begin{cases}
+\acZero, & h=0,\\
+\acDivSix, & h\ne0,\ 6\mid h,\\
+\acOther, & 6\nmid h.
+\end{cases}
+\end{equation}
+The three values occur at $\shiftCountZero$, $\shiftCountDivSix$, and $\shiftCountOther$ shifts, respectively (Figure~\ref{fig:construction}b).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/fig1_construction}
+  \caption{\textbf{Structure and correlation spectrum of the order-$\orderN$ matrix.} \textbf{a,} Schematic of $H$ in~\eqref{eq:H}, showing the $\borderW\times\borderW$ corner $C$, the width-$\borderW$ borders $D$ and $E$ obtained by repeating each coordinate of $D_6$ and $E_6$ exactly $\repCount$ times, and the $4\times4$ Goethals--Seidel core $K$ of $\wordLen\times\wordLen$ blocks. The border is enlarged relative to the core for legibility. \textbf{b,} Exact periodic autocorrelation~\eqref{eq:ac} of the four length-$\wordLen$ words across all nonzero shifts $h=1,\ldots,\wordLen-1$, computed by \texttt{construct.py}.}
+  \label{fig:construction}
+\end{figure}
+
+For any four words $g=(g_0,g_1,g_2,g_3)$ on $\Z/m\Z$, define the circulant matrices $A_i(x,y)=g_i(y-x)$ and the reversal matrix $R(x,y)=[x+y=0]$, where $[\,\cdot\,]$ is the Iverson bracket.
+Form the $4m\times 4m$ Goethals--Seidel array~\cite{gs}
+\begin{equation}\label{eq:gs}
+K(g)=\begin{pmatrix}
+A_0 & A_1R & A_2R & A_3R\\
+-A_1R & A_0 & A_3^{\T}R & -A_2^{\T}R\\
+-A_2R & -A_3^{\T}R & A_0 & A_1^{\T}R\\
+-A_3R & A_2^{\T}R & -A_1^{\T}R & A_0
+\end{pmatrix}.
+\end{equation}
+Set $K=K(f)$ for $m=\wordLen$ and $K_6=K(\beta)$ for $m=6$.
+Index rows and columns in block-major order, so the entry $(i,j)$ of $K_6$ sits at index $6i+j$.
+
+Table~\ref{tab:frames} lists the $20$ columns of $D_6\in\{\pm1\}^{24\times\borderW}$ and the $20$ rows of $E_6\in\{\pm1\}^{\borderW\times24}$ as decimal integers, where $u$ encodes $((-1)^{b_0(u)},\ldots,(-1)^{b_{23}(u)})$.
+Every six-entry segment $(6i,\ldots,6i+5)$ of each vector sums to~$0$, and direct integer arithmetic checks
+\begin{equation}\label{eq:frames}
+D_6^{\T}D_6=E_6E_6^{\T}=24I_{\borderW},
+\qquad
+\bigl|(E_6K_6^{\T}D_6)_{ab}\bigr|=24\quad (0\le a,b<\borderW).
+\end{equation}
+Set $C=-E_6K_6^{\T}D_6/24\in\{\pm1\}^{\borderW\times\borderW}$.
+Extend the frame matrices to $G$ by repeating each residue class modulo~$6$:
+$D_{(i,t),b}=(D_6)_{(i,t\bmod6),b}$ and $E_{a,(i,t)}=(E_6)_{a,(i,t\bmod6)}$.
+Define the $\orderN\times\orderN$ matrix (Figure~\ref{fig:construction}a)
+\begin{equation}\label{eq:H}
+H=\begin{pmatrix} C & E \\ D & K \end{pmatrix}.
+\end{equation}
+
+\input{tables/frame_data}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}
+By~\eqref{eq:frames}, every entry of $C$ lies in $\{-1,1\}$, so $H\in\{-1,1\}^{\orderN\times\orderN}$.
+
+Let $P$ be the orthogonal projection on $\mathbb{R}^{G}$ onto vectors that are constant on each residue class modulo~$6$ and have zero total sum.
+Since each class modulo~$6$ has size $\repCount=\wordLen/6$,
+\[
+P_{xy}=\frac{[x\equiv y\ (6)]}{\repCount}-\frac{1}{\wordLen}.
+\]
+Let $\Pi=I_4\otimes P$, which has rank $4\cdot5=\borderW$.
+Because circulants on $\Z/\wordLen\Z$ commute and satisfy $RA_iR=A_i^{\T}$, the off-diagonal blocks of $KK^{\T}$ and $K^{\T}K$ vanish, and every diagonal block equals $\sum_{i=0}^{3}A_iA_i^{\T}$.
+The $(x,y)$ entry of $\sum_{i=0}^{3}A_iA_i^{\T}$ is the autocorrelation~\eqref{eq:ac} at shift $h=y-x\pmod{\wordLen}$, which equals $\orderN-\bigl(24[x\equiv y\ (6)]-4\bigr)=\orderN-\coreN P_{xy}$.
+Hence
+\begin{equation}\label{eq:KK}
+KK^{\T}=K^{\T}K=\orderN I_{\coreN}-\coreN\Pi.
+\end{equation}
+In particular, $\Pi$ commutes with $K$ and $K^{\T}$.
+
+Each of the $\borderW$ columns of $D$ and each of the $\borderW$ rows of $E$ is constant on residue classes modulo~$6$ and sums to~$0$ on every block, so all of them lie in the range of $\Pi$.
+Repeating each coordinate of $D_6$ and $E_6$ exactly $\repCount$ times scales every inner product by $\repCount$.
+Using $\repCount\cdot24=\coreN$ and~\eqref{eq:frames}, we obtain
+\[
+D^{\T}D=EE^{\T}=\coreN I_{\borderW},
+\]
+and because both families form orthogonal bases for the $\borderW$-dimensional range of $\Pi$,
+\[
+DD^{\T}=E^{\T}E=\coreN\Pi.
+\]
+
+For any vector $v$ constant on each residue class modulo~$6$ in each block, summing over the $\repCount$ representatives of each class shows that $K$ acts on the class values by $K_6$, and similarly $K^{\T}$ acts by $K_6^{\T}$.
+Consequently $EK^{\T}D=\repCount E_6K_6^{\T}D_6$, so $C=-EK^{\T}D/\coreN$.
+Computing $HH^{\T}$ directly gives:
+\[
+\begin{pmatrix} C & E \\ D & K \end{pmatrix}
+\begin{pmatrix} C^{\T} & D^{\T} \\ E^{\T} & K^{\T} \end{pmatrix}
+=
+\begin{pmatrix}
+CC^{\T}+EE^{\T} & CD^{\T}+EK^{\T}\\
+DC^{\T}+KE^{\T} & DD^{\T}+KK^{\T}
+\end{pmatrix}.
+\]
+The lower-right block equals $\coreN\Pi+(\orderN I_{\coreN}-\coreN\Pi)=\orderN I_{\coreN}$.
+The upper-right block vanishes because
+\[
+CD^{\T}=-\frac{EK^{\T}DD^{\T}}{\coreN}=-EK^{\T}\Pi=-E\Pi K^{\T}=-EK^{\T},
+\]
+where the last step uses $E\Pi=E$.
+Its transpose $DC^{\T}+KE^{\T}$ is therefore zero as well.
+Finally, using $DD^{\T}=\coreN\Pi$ and~\eqref{eq:KK},
+\begin{align*}
+CC^{\T}
+&=\frac{EK^{\T}DD^{\T}KE^{\T}}{\coreN^2}
+ =\frac{EK^{\T}\Pi KE^{\T}}{\coreN}\\
+&=\frac{E\Pi(\orderN I_{\coreN}-\coreN\Pi)E^{\T}}{\coreN}
+ =\frac{(\orderN-\coreN)EE^{\T}}{\coreN}
+ =\borderW I_{\borderW},
+\end{align*}
+so $CC^{\T}+EE^{\T}=(\borderW+\coreN)I_{\borderW}=\orderN I_{\borderW}$.
+Thus $HH^{\T}=\orderN I_{\orderN}$, and since $H$ is square, $H^{\T}H=\orderN I_{\orderN}$ as well.
+\end{proof}
+
+\section{How the core was found}
+
+This section records the search that produced the four words in Section~2.
+None of the search steps are needed to verify Theorem~\ref{thm:main}.
+
+\subsection{Projection onto \texorpdfstring{$\Z/6\Z\times\Z/13\Z$}{Z/6Z x Z/13Z}}
+
+At each line $(i,j,z)\in\{0,1,2,3\}\times\Z/6\Z\times\Z/13\Z$, the sign word $f_i(j,y,z)$ takes three values $a,b,c\in\{\pm1\}$ on the three classes $s(y)=0,1,2$ modulo~$11$.
+With $\chi$ denoting the quadratic character modulo~$11$, write
+\[
+B=\frac{b+c}{2},\qquad V=\frac{b-c}{2},\qquad F=a-B,
+\]
+so that $f=B+F[y=0]+V\chi(y)$.
+The length-$78$ projection $L_i(j,z)=\sum_{y=0}^{10}f_i(j,y,z)=a+10B$ fixes $B$, $F$, and the support of $V$: when $|L|=1$, we have $B=0$, $F=a=\pm1$, and $V=\pm1$ is a free binary sign; when $|L|\in\{9,11\}$, we have $B=\mathrm{sgn}(L)$, $F=L-11B$, and $V=0$.
+The sign choices also determine the length-$66$ projection $\sum_z f$, which is left free to vary during the search.
+
+For arrays $X,Y$ on $\Z/6\Z\times\Z/13\Z$, write $R_{XY}(h)=\sum_{i,g}X_i(g)Y_i(g+h)$ and set
+\[
+O=R_{FV}-R_{VF},\qquad Q=R_{FF}+11R_{VV}.
+\]
+Because $\chi(-y)=-\chi(y)$ and $\sum_y\chi(y)\chi(y+v)=11[v=0]-1$, the periodic correlation of $f$ at shift $(h,v)\in(\Z/6\Z\times\Z/13\Z)\times\Z/11\Z$ equals
+\[
+\frac{R_{LL}(h)-Q(h)}{11}+[v=0]Q(h)+\chi(v)O(h).
+\]
+When $R_{LL}$ matches the required projection correlations, identity~\eqref{eq:ac} is equivalent to $O=0$ and $Q=\orderN\delta_0$.
+Because the words are invariant under multiplication of $z$ by~$3$ modulo~$13$ and correlation satisfies negation symmetry, it suffices to impose $O(h,q)=0$ and $Q(h,q)=0$ for $0\le h<6$ and $q\in\{1,2\}$ once both projections match.
+This gives twelve linear and twelve quadratic equations in the same binary choices.
+
+\input{tables/projection_table}
+
+Table~\ref{tab:projection} displays the winning length-$78$ projection, obtained at zero-based index $\projIndex$ among $\projTotal$ enumerated representatives.
+Every row has the constant-tail form $L_i(0,z)=A_i(z)$ and $L_i(j,z)=T_i(z)$ for all $j\ne0$.
+Its combined correlations $R_{LL}(h,q)$ are $3232$ at $(0,0)$, $-220$ at $(0,q)$ for $q\ne0$, and $44$ at all shifts with $h\ne0$.
+Exactly $\binChoices$ entries satisfy $|L_i(j,z)|=1$ (counted across the five $U$-orbits), leaving $\binChoices$ binary choices for $V$.
+
+\subsection{Parity splitting and staged filtering}
+
+For $\epsilon=\pm1$, let $V_i^{\epsilon}(z)=\sum_{j=0}^{5}\epsilon^j V_i(j,z)$.
+The corresponding real transforms of $O=0$ and $Q=\orderN\delta_0$ depend only on correlations on $\Z/13\Z$, allowing compatible pairs $(V^+,V^-)$ to be enumerated first.
+Their sum and difference divided by~$2$ prescribe the even- and odd-parity totals $S_{i,e}(z)$ for $e\in\{0,1\}$.
+A total on $n$ supported sites is attainable if and only if it has magnitude at most $n$ and the same parity as $n$.
+
+Define $V'_i(j,z)=3V_i(j,z)-S_{i,j\bmod2}(z)$, whose sum over each parity vanishes.
+Because the two real transforms of $O$ already vanish, replacing $V$ by $V'$ multiplies $O$ by~$3$.
+For the projection in Table~\ref{tab:projection}, $F_i(j,z)=F_i^*(z)+[j=0]G_i(z)$, and the constant part $F_i^*(z)$ drops out against $V'$.
+Hence
+\[
+3O(h,q)=\sum_{i=0}^{3}\sum_{z\in\Z/13\Z}\bigl(G_i(z)V'_i(h,z+q)-V'_i(-h,z)G_i(z+q)\bigr).
+\]
+Every term on the right uses only signs with $j\equiv h\pmod{2}$, so the even and odd partial assignments can be enumerated independently at fixed totals.
+
+When recombining pairs, correlations at $h=0$ add within parities, while correlations at $h=3$ pair opposite parities.
+Testing those two six-coordinates before the remaining shifts rejects nearly all candidates early.
+Table~\ref{tab:search_counts} and Figure~\ref{fig:funnel} record the surviving counts from the replay script \texttt{search/replay.py}.
+The $\replayFinal$ surviving labeled cores are equivalent under replacing $t$ by $ut\pmod{\wordLen}$ for $u\in\{1,287,131,703\}$.
+The border frames $D_6$ and $E_6$ were found by a separate search over pairs of length-$24$ balanced vectors related by translation by~$3$ in each six-entry segment, as in~\cite[Appendix~C]{hnw}.
+
+\input{tables/search_counts}
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/fig2_search_funnel}
+  \caption{\textbf{Staged filtering in the parity-split lift.} Horizontal log-scale bar chart of candidate counts from Table~\ref{tab:search_counts} for projection $\projIndex$ of $\projTotal$ (Table~\ref{tab:projection}), produced by \texttt{search/replay.py}. The final four cores form a single coordinate-multiplication orbit.}
+  \label{fig:funnel}
+\end{figure}
+
+\section{Verification and declarations}
+
+The matrix, certificate, verification code, and LaTeX source are in the repository \url{https://github.com/silverdavi/hadamard-3452}.
+Running \texttt{sh run\_all.sh} executes the following checks:
+\begin{itemize}[nosep]
+  \item \texttt{check\_equations.py} derives both the 78- and 66-entry projections from \texttt{core.txt} and checks that all $12$ linear and $12$ quadratic residuals vanish.
+  \item \texttt{construct.py} expands \texttt{certificate.json} into \texttt{core.txt} and \texttt{H3452.txt}, checks all $\wordLen$ periodic correlations~\eqref{eq:ac}, and checks the frame and corner identities~\eqref{eq:frames}.
+  \item \texttt{verify.py} reads only \texttt{H3452.txt}, verifies its dimensions and $\pm1$ alphabet, and checks that all $\pairCount$ distinct row pairs differ in exactly $\hammingD$ positions.
+  \item \texttt{verify\_dense.cpp} reads only \texttt{H3452.txt} and checks both $HH^{\T}=\orderN I_{\orderN}$ and $H^{\T}H=\orderN I_{\orderN}$ by exact integer dot products.
+  \item \texttt{search/replay.py} reproduces projection $\projIndex$ of $\projTotal$, the filter counts in Table~\ref{tab:search_counts}, and all $\replayFinal$ coordinate-equivalent cores.
+\end{itemize}
+The gzip-compressed matrix \texttt{H3452.txt.gz} decompresses to the same byte-for-byte file produced by \texttt{construct.py} (SHA-256 prefix \texttt{45d381ae315ef710}).
+
+\paragraph{Data and code availability.}
+All data, scripts, figures, and manuscript source are openly available on GitHub at \url{https://github.com/silverdavi/hadamard-3452}.
+
+\paragraph{Use of AI.}
+AI coding and math agents assisted with the combinatorial search for the four-word core and border, wrote the verification and replay scripts, and drafted the text of this note.
+All equations, checksums, and both Gram matrices were verified deterministically with the included Python and C++ programs, and the author reviewed the certificate, proof, and manuscript.
+
+\paragraph{Funding.}
+The author received no funding for this work.
+
+\paragraph{Competing interests.}
+The author declares no competing interests.
+
+\begin{thebibliography}{9}
+\bibitem{eklo} R.~Egan, I.~Kotsireas, S.~London, and P.~\'O~Cath\'ain, \emph{Recent progress in the construction of Hadamard matrices}, arXiv:2610.27175v3 (13 December 2026).
+\bibitem{hnw} E.~Hasani, A.~Nellore, and R.~Ward, \emph{Hadamard matrices of orders 668, 716, 892, 1132, 1244, 1388, 1436, 1676, 1772, 1916, 1948 and 1964}, Hexagon 2611.00637v1 (November 2026), documenting the matrices announced by L.~Alp\"oge, P.~Voinov, and S.~Reynolds-Haertle (12 August 2026).
+\bibitem{gs} J.~M.~Goethals and J.~J.~Seidel, \emph{A skew Hadamard matrix of order 36}, J.~Austral.~Math.~Soc.\ 11 (1970), 343--344.
+\bibitem{ktr} H.~Kharaghani and B.~Tayfeh-Rezaie, \emph{A Hadamard matrix of order 428}, J.~Combin.~Des.\ 13 (2005), 435--440.
+\end{thebibliography}
+
+\end{document}

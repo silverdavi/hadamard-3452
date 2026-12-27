@@ -1,0 +1,15 @@
+H3452.txt
+verify_dense
+frame
+lift
+*.aux
+*.log
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.bbl
+*.blg
+*.toc
+__pycache__/
+.DS_Store
